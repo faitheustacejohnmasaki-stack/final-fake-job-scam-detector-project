@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Review check #{{ c.check_id }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Review advert check #{{ c.check_id }}</h1>
+{% set cls = {'High': 'danger', 'Medium': 'warning', 'Low': 'success'}[c.risk_level] %}
+<div class="alert alert-{{ cls }}"><strong>{{ c.risk_level|upper }} RISK</strong> &middot; final score {{ c.final_score }}/100
+  (rules {{ c.rule_score }}{% if c.ml_score is not none %}, ML {{ (c.ml_score * 100)|round|int }}%{% endif %})</div>
+<p class="mb-1"><strong>Checked by:</strong> {{ c.full_name }} ({{ c.email }}) on {{ c.checked_at|dt }}</p>
+<p class="mb-3"><strong>Sender domain:</strong> {{ c.sender_domain or 'none' }} &nbsp; <strong>Link domain:</strong> {{ c.link_domain or 'none' }}</p>
+<h2 class="h5">Advert text (personal details hidden)</h2>
+<div class="border rounded p-3 mb-4 bg-light" style="white-space: pre-wrap;">{{ c.advert_text_masked }}</div>
+<h2 class="h5">Rules that matched</h2>
+{% if hits %}<ul>{% for h in hits %}<li><strong>{{ h.rule_name }} (+{{ h.points_awarded }})</strong>: {{ h.reason }}</li>{% endfor %}</ul>
+{% else %}<p class="text-muted">No detection rules matched this advert.</p>{% endif %}
+<a class="btn btn-outline-dark" href="{{ url_for('admin.dashboard') }}">Back to the dashboard</a>
+{% endblock %}

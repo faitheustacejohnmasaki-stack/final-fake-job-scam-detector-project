@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Detection rules{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">Detection rules</h1><a class="btn btn-dark" href="{{ url_for('admin.rule_new') }}">Add new rule</a></div>
+<div class="table-responsive"><table class="table align-middle">
+  <thead class="table-light"><tr><th>Rule name</th><th>Points</th><th>Active</th><th>Used</th><th>Reason</th><th></th></tr></thead>
+  <tbody>{% for r in rules %}
+    <tr><td>{{ r.rule_name }}</td><td>{{ r.points }}</td><td>{{ 'Yes' if r.is_active else 'No' }}</td><td>{{ r.times_used }}</td><td class="small">{{ r.reason }}</td>
+      <td class="text-nowrap"><a class="btn btn-sm btn-outline-dark" href="{{ url_for('admin.rule_edit', rule_id=r.rule_id) }}">Edit</a>
+        <form class="d-inline" method="post" action="{{ url_for('admin.rule_toggle', rule_id=r.rule_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-secondary">{{ 'Disable' if r.is_active else 'Enable' }}</button></form>
+        <form class="d-inline" method="post" action="{{ url_for('admin.rule_delete', rule_id=r.rule_id) }}" onsubmit="return confirm('Delete this rule?');"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>
+  {% else %}<tr><td colspan="6">No rules yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

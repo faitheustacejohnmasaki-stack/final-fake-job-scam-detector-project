@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ title }}</h1>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="form-label fw-semibold">Rule name</label><input class="form-control mb-3" name="rule_name" maxlength="80" value="{{ rule.get('rule_name','') }}" required>
+  <label class="form-label fw-semibold">Pattern (regular expression, not case-sensitive)</label><input class="form-control mb-3 font-monospace" name="pattern" maxlength="500" value="{{ rule.get('pattern','') }}" required>
+  <label class="form-label fw-semibold">Points (1 to 100)</label><input class="form-control mb-3" type="number" name="points" min="1" max="100" value="{{ rule.get('points','') }}" required>
+  <label class="form-label fw-semibold">Reason shown to the user</label><input class="form-control mb-3" name="reason" maxlength="255" value="{{ rule.get('reason','') }}" required>
+  <label class="form-label fw-semibold">What the user should do</label><input class="form-control mb-4" name="tip" maxlength="255" value="{{ rule.get('tip','') }}" required>
+  <button class="btn btn-dark">Save rule</button> <a class="btn btn-outline-dark" href="{{ url_for('admin.rules') }}">Cancel</a>
+</form>
+{% endblock %}

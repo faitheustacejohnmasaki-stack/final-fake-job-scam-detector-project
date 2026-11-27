@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}History{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Your check history</h1>
+{% if rows %}
+<div class="table-responsive"><table class="table align-middle">
+  <thead class="table-light"><tr><th>Date</th><th>Advert (masked preview)</th><th>Rating</th><th>Score</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr><td>{{ r.checked_at|dt }}</td><td>{{ r.advert_text_masked[:40] }}{% if r.advert_text_masked|length > 40 %}...{% endif %}</td>
+        <td><span class="badge text-bg-{{ {'High':'danger','Medium':'warning','Low':'success'}[r.risk_level] }}">{{ r.risk_level }}</span></td>
+        <td>{{ r.final_score }}</td><td><a class="btn btn-sm btn-outline-dark" href="{{ url_for('advert.result', check_id=r.check_id) }}">View</a></td></tr>
+  {% endfor %}
+  </tbody></table></div>
+<nav class="d-flex gap-2 align-items-center">
+  {% if page > 1 %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('advert.history', page=page-1) }}">Previous</a>{% endif %}
+  <span class="small">Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('advert.history', page=page+1) }}">Next</a>{% endif %}
+</nav>
+{% else %}<p>You have not checked any adverts yet. <a href="{{ url_for('advert.check') }}">Check one now</a>.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Log in - Job Scam Checker{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card h-100"><div class="card-body p-4">
+      <h2 class="h4 mb-3">Log in</h2>
+      <form method="post" action="{{ url_for('auth.login', next=request.args.get('next')) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="form-label fw-semibold" for="l_email">Email</label>
+        <input id="l_email" class="form-control mb-3" type="email" name="email" placeholder="you@example.com" value="{{ form.get('email','') if request.endpoint == 'auth.login' else '' }}" required>
+        <label class="form-label fw-semibold" for="l_pw">Password</label>
+        <input id="l_pw" class="form-control mb-4" type="password" name="password" required>
+        <button class="btn btn-dark px-4" type="submit">Log in</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100"><div class="card-body p-4">
+      <h2 class="h4 mb-3">Create an account</h2>
+      <form method="post" action="{{ url_for('auth.register') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="form-label fw-semibold" for="r_name">Full name</label>
+        <input id="r_name" class="form-control mb-3" name="full_name" value="{{ form.get('full_name','') if request.endpoint == 'auth.register' else '' }}" required maxlength="100">
+        <label class="form-label fw-semibold" for="r_email">Email</label>
+        <input id="r_email" class="form-control mb-3" type="email" name="email" value="{{ form.get('email','') if request.endpoint == 'auth.register' else '' }}" required maxlength="120">
+        <label class="form-label fw-semibold" for="r_pw">Password (at least 8 characters)</label>
+        <input id="r_pw" class="form-control mb-4" type="password" name="password" minlength="8" required>
+        <button class="btn btn-dark px-4" type="submit">Register</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

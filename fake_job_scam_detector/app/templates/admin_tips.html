@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Awareness tips{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Awareness tips</h1>
+<form method="post" class="mb-4">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input class="form-control mb-2" name="title" placeholder="Title" maxlength="120" required>
+  <textarea class="form-control mb-2" name="content" rows="3" placeholder="Tip text" required></textarea>
+  <button class="btn btn-dark">Publish tip</button>
+</form>
+{% for t in tips %}<div class="card mb-2"><div class="card-body"><strong>{{ t.title }}</strong> <span class="small text-muted">{{ t.created_at|dt }}</span><p class="mb-0">{{ t.content }}</p></div></div>{% endfor %}
+{% endblock %}

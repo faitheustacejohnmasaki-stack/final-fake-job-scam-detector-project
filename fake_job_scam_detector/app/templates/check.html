@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Check an advert{% endblock %}
+{% block content %}
+<h1 class="h3">Is this job advert real?</h1>
+<p>Paste a job advert or message you received.</p>
+<form method="post" action="{{ url_for('advert.check') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="form-label fw-semibold" for="advert">Advert or message</label>
+  <textarea id="advert" name="advert" class="form-control mb-3" rows="9" maxlength="5000" placeholder="Paste the full advert here" required>{{ advert }}</textarea>
+  <div class="row g-3 align-items-end">
+    <div class="col-md-8">
+      <label class="form-label fw-semibold" for="sender">Sender email or link (optional)</label>
+      <input id="sender" name="sender" class="form-control" maxlength="200" placeholder="e.g. hr@company.co.ke" value="{{ sender }}">
+    </div>
+    <div class="col-md-4"><button class="btn btn-dark w-100" type="submit">Check advert</button></div>
+  </div>
+</form>
+<p class="small mt-3">No advert handy? Try an example:
+  {% for key, label in (('scam','obvious scam'),('borderline','borderline'),('genuine','genuine')) %}
+    <a href="#" class="example" data-text="{{ examples[key] }}">{{ label }}</a>{% if not loop.last %} | {% endif %}
+  {% endfor %}
+</p>
+<script>
+document.querySelectorAll('.example').forEach(function (a) {
+  a.addEventListener('click', function (e) { e.preventDefault(); document.getElementById('advert').value = a.dataset.text; });
+});
+</script>
+{% endblock %}

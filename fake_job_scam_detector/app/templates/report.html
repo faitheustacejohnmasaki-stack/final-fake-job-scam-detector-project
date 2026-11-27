@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Report a suspicious advert{% endblock %}
+{% block content %}
+<h1 class="h3">Report a suspicious advert</h1>
+<p>Your report helps protect other job seekers. Administrators review every report.</p>
+<form method="post" action="{{ url_for('report.report') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="form-label fw-semibold" for="description">What happened?</label>
+  <textarea id="description" name="description" class="form-control mb-3" rows="6" maxlength="3000" placeholder="Describe the advert or message" required>{{ desc }}</textarea>
+  <label class="form-label fw-semibold" for="channel">Where did you see it?</label>
+  <select id="channel" name="channel" class="form-select mb-4" required>
+    <option value="" disabled {% if not channel %}selected{% endif %}>Choose one</option>
+    {% for c in channels %}<option {% if c == channel %}selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-dark" type="submit">Submit report</button>
+  <a class="btn btn-outline-dark" href="{{ url_for('advert.check') }}">Cancel</a>
+</form>
+{% endblock %}

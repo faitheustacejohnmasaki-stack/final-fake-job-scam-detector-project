@@ -1,0 +1,5 @@
+body { background: #fff; }
+.card { border-color: #333; }
+.bar { height: 20px; background: #bbb; }
+textarea, input, select { font-size: 1rem; }
+@media (max-width: 576px) { .display-6 { font-size: 1.8rem; } }

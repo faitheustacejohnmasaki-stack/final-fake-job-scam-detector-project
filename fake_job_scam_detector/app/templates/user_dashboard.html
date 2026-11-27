@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Home - Job Scam Checker{% endblock %}
+{% block content %}
+<h1 class="h3">Welcome, {{ g.user.full_name.split()[0] }}</h1>
+<p class="lead">Got a job advert or message you are not sure about? Check it before you reply, pay or share any details.</p>
+
+<div class="row g-3 my-3">
+  <div class="col-md-4"><div class="card h-100"><div class="card-body">
+    <h2 class="h5">Check an advert</h2><p>Paste an advert and get a Low, Medium or High risk rating with reasons.</p>
+    <a class="btn btn-dark" href="{{ url_for('advert.check') }}">Check advert</a></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body">
+    <h2 class="h5">Your history</h2><p>You have checked {{ total }} advert{{ '' if total == 1 else 's' }} so far.</p>
+    <a class="btn btn-outline-dark" href="{{ url_for('advert.history') }}">View history</a></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body">
+    <h2 class="h5">Report a scam</h2><p>Help protect other job seekers by reporting a suspicious advert.</p>
+    <a class="btn btn-outline-dark" href="{{ url_for('report.report') }}">Report advert</a></div></div></div>
+</div>
+
+<h2 class="h5 mt-4">Your latest checks</h2>
+{% if recent %}
+<div class="table-responsive"><table class="table align-middle">
+  <thead class="table-light"><tr><th>Date</th><th>Advert (masked preview)</th><th>Rating</th><th>Score</th><th></th></tr></thead>
+  <tbody>{% for r in recent %}
+    <tr><td>{{ r.checked_at|dt }}</td><td>{{ r.advert_text_masked[:50] }}{% if r.advert_text_masked|length > 50 %}...{% endif %}</td>
+      <td><span class="badge text-bg-{{ {'High':'danger','Medium':'warning','Low':'success'}[r.risk_level] }}">{{ r.risk_level }}</span></td>
+      <td>{{ r.final_score }}</td><td><a class="btn btn-sm btn-outline-dark" href="{{ url_for('advert.result', check_id=r.check_id) }}">View</a></td></tr>
+  {% endfor %}</tbody></table></div>
+{% else %}<p class="text-muted">No checks yet. <a href="{{ url_for('advert.check') }}">Check your first advert</a>.</p>{% endif %}
+<p class="mt-3"><a href="{{ url_for('advert.tips') }}">Read the awareness tips</a></p>
+{% endblock %}

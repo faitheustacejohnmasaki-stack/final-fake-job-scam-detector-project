@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Admin Dashboard</h1>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body"><div class="display-6">{{ stats.users }}</div>Registered users</div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body"><div class="display-6">{{ stats.pending }}</div><a class="text-reset" href="{{ url_for('admin.reports') }}">Pending reports</a></div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body"><div class="display-6">{{ stats.checks }}</div>Checks this week</div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body"><div class="display-6">{{ stats.rules }}</div><a class="text-reset" href="{{ url_for('admin.rules') }}">Active rules</a></div></div></div>
+</div>
+
+<h2 class="h5">All registered users</h2>
+<div class="table-responsive mb-5">
+  <table class="table table-striped align-middle">
+    <thead class="table-light"><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr>
+        <td>{{ u.user_id }}</td><td>{{ u.full_name }}</td><td>{{ u.email }}</td>
+        <td><span class="badge text-bg-{{ 'dark' if u.role == 'admin' else 'secondary' }}">{{ u.role }}</span></td>
+        <td>{{ u.created_at|dt }}</td>
+        <td>{% if u.user_id != g.user.user_id %}
+          <form method="post" action="{{ url_for('admin.user_role', user_id=u.user_id) }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="role" value="{{ 'job_seeker' if u.role == 'admin' else 'admin' }}">
+            <button class="btn btn-sm btn-outline-dark">Make {{ 'job seeker' if u.role == 'admin' else 'admin' }}</button>
+          </form>{% endif %}</td>
+      </tr>
+    {% else %}<tr><td colspan="6">No users yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+  <h2 class="h5 mb-0">Advert checks submitted by users</h2>
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm {{ 'btn-dark' if not level else 'btn-outline-dark' }}" href="{{ url_for('admin.dashboard') }}">All</a>
+    {% for l in ('High', 'Medium', 'Low') %}
+      <a class="btn btn-sm {{ 'btn-dark' if level == l else 'btn-outline-dark' }}" href="{{ url_for('admin.dashboard', level=l) }}">{{ l }}</a>
+    {% endfor %}
+  </div>
+</div>
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead class="table-light"><tr><th>Date</th><th>User</th><th>Advert (masked)</th><th>Sender domain</th><th>Rating</th><th>Score</th><th></th></tr></thead>
+    <tbody>
+    {% for c in checks %}
+      <tr>
+        <td class="text-nowrap">{{ c.checked_at|dt }}</td>
+        <td>{{ c.full_name }}<br><span class="small text-muted">{{ c.email }}</span></td>
+        <td>{{ c.advert_text_masked[:60] }}{% if c.advert_text_masked|length > 60 %}...{% endif %}</td>
+        <td>{{ c.sender_domain or '' }}</td>
+        <td><span class="badge text-bg-{{ {'High': 'danger', 'Medium': 'warning', 'Low': 'success'}.get(c.risk_level, 'secondary') }}">{{ c.risk_level }}</span></td>
+        <td>{{ c.final_score }}</td>
+        <td><a class="btn btn-sm btn-outline-dark" href="{{ url_for('admin.check_detail', check_id=c.check_id) }}">Review</a></td>
+      </tr>
+    {% else %}<tr><td colspan="7">No advert checks found.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Report queue{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Report queue</h1>
+{% for q in queue %}
+<div class="card mb-3"><div class="card-body">
+  <div class="small text-muted">#{{ q.report_id }} &middot; {{ q.reported_at|dt }} &middot; {{ q.channel }}</div>
+  <p class="my-2">{{ q.description }}</p>
+  {% if q.indicators.email_domains or q.indicators.link_domains %}
+    <p class="small mb-2">Indicators found: {{ (q.indicators.email_domains + q.indicators.link_domains)|join(', ') }}</p>{% endif %}
+  <form method="post" action="{{ url_for('admin.decide', report_id=q.report_id) }}" class="row g-2 align-items-end">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="col-md-3"><label class="form-label small mb-0">Scam tactic</label>
+      <select name="tactic" class="form-select form-select-sm">{% for t in tactic_options %}<option>{{ t }}</option>{% endfor %}</select></div>
+    <div class="col-md-4"><label class="form-label small mb-0">Extra indicator (optional)</label>
+      <input name="indicator_value" class="form-control form-control-sm" placeholder="domain or phrase" maxlength="200"></div>
+    <div class="col-md-5 d-flex gap-2">
+      <button name="decision" value="confirm" class="btn btn-dark btn-sm">Confirm</button>
+      <button name="decision" value="reject" class="btn btn-outline-dark btn-sm">Reject</button></div>
+  </form>
+</div></div>
+{% else %}<p>No pending reports.</p>{% endfor %}
+
+<h2 class="h5 mt-4">Top scam tactics (last 30 days)</h2>
+{% for t in tactics %}<div class="d-flex align-items-center mb-1"><div style="width:200px">{{ t.tactic }}</div><div class="bar" style="width: {{ (t.n / top * 60)|round|int }}%"></div><div class="ms-2">{{ t.n }}</div></div>
+{% else %}<p class="text-muted">No confirmed scams yet.</p>{% endfor %}
+<h2 class="h5 mt-4">Reports by channel (last 30 days)</h2>
+{% for c in channels %}<div class="d-flex align-items-center mb-1"><div style="width:200px">{{ c.channel }}</div><div class="bar" style="width: {{ (c.n / top * 60)|round|int }}%"></div><div class="ms-2">{{ c.n }}</div></div>
+{% else %}<p class="text-muted">No reports yet.</p>{% endfor %}
+{% endblock %}

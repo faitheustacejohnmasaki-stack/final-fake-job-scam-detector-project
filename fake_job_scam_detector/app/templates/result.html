@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Result{% endblock %}
+{% block content %}
+{% set cls = {'High':'danger','Medium':'warning','Low':'success'}[check.risk_level] %}
+<div class="alert alert-{{ cls }} p-4">
+  <div class="display-6 fw-bold">{{ check.risk_level|upper }} RISK</div>
+  <div>Risk score: {{ check.final_score }} out of 100</div>
+</div>
+{% if check.risk_level == 'Low' %}<p class="text-muted">A low score does not prove the advert is genuine. Still check the company and never pay to get a job.</p>{% endif %}
+<h2 class="h5 mt-4">Why it was flagged</h2>
+{% if reasons %}
+  <ul class="list-unstyled">
+  {% for r in reasons %}
+    <li class="mb-3"><strong>{{ r.rule_name }} (+{{ r.points }})</strong><br>{{ r.reason }}<br><span class="text-muted">What to do: {{ r.tip }}</span></li>
+  {% endfor %}
+  </ul>
+{% else %}<p>No warning signs from our rules were found{% if check.ml_score is not none %}, but the language model score was {{ (check.ml_score * 100)|round|int }}%{% endif %}.</p>{% endif %}
+<div class="d-flex gap-2">
+  <a class="btn btn-outline-dark" href="{{ url_for('advert.check') }}">Check another</a>
+  <a class="btn btn-dark" href="{{ url_for('report.report', check_id=check.check_id) }}">Report this advert</a>
+</div>
+{% endblock %}
